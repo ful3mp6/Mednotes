@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>西醫科目筆記整理</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-page: #F9F5EE;        /* 柔和奶油底色 */
+      --bg-card: #FFFDF9;        /* 暖白表格底色 */
+      --bg-sidebar: #F2EAE0;     /* 燕麥淺大地側邊欄 */
+      --bg-header: #EAE0D2;      /* 暖沙色表頭 */
+      --bg-row-head: #F5EFE6;    /* 縱向欄位標題底色 */
+      --bg-hover: #EFE7DB;       /* 滑鼠懸停柔和底色 */
+      --border-color: #DED3C3;   /* 大地淺灰框線 */
+      --text-main: #3A312B;      /* 深焙咖啡主文字（護眼） */
+      --text-muted: #7C6F64;     /* 柔和摩卡次要文字 */
+      --accent: #9C6F4E;         /* 焦糖大地主色 */
+      --accent-dark: #7F573B;    /* 深焦糖色 */
+      --accent-soft: #EDE0D1;    /* 淺焦糖底色 */
+      --tag-bg: #EFE5D8;         /* LQQOPERA 標籤底色 */
+      --tag-text: #6E4B32;       /* 標籤文字 */
+      --highlight-bg: #F6DF92;   /* 搜尋螢光暖黃 */
+      --highlight-text: #2B2118;
+      --font-size-base: 17px;    /* 預設偏大舒適字體 */
+      --sidebar-width: 248px;
+      --radius: 12px;
+      --shadow-sm: 0 2px 8px rgba(74, 58, 44, 0.06);
+      --shadow-md: 0 6px 20px rgba(74, 58, 44, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      font-size: var(--font-size-base);
+      line-height: 1.75;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ===== 整體版面 ===== */
+    .app-layout {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* ===== 左側科別導覽 ===== */
+    .sidebar {
+      width: var(--sidebar-width);
+      background-color: var(--bg-sidebar);
+      border-right: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      z-index: 100;
+      transition: transform 0.25s ease;
+    }
+
+    .sidebar.collapsed-desktop {
+      transform: translateX(-100%);
+    }
+
+    .sidebar-header {
+      padding: 22px 20px 16px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--accent-dark);
+      margin: 0;
+      letter-spacing: 0.03em;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .dept-list {
+      list-style: none;
+      margin: 0;
+      padding: 14px 12px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .dept-item + .dept-item {
+      margin-top: 6px;
+    }
+
+    .dept-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.98rem;
+      font-family: inherit;
+      font-weight: 500;
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.18s ease;
+    }
+
+    .dept-btn:hover {
+      background-color: var(--bg-hover);
+    }
+
+    .dept-btn.active {
+      background-color: var(--accent);
+      color: #FFFDF9;
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .dept-count {
+      font-size: 0.78rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background-color: rgba(124, 111, 100, 0.14);
+      color: var(--text-muted);
+    }
+
+    .dept-btn.active .dept-count {
+      background-color: rgba(255, 253, 249, 0.24);
+      color: #FFFDF9;
+    }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(58, 49, 43, 0.35);
+      z-index: 90;
+    }
+
+    .sidebar-backdrop.show {
+      display: block;
+    }
+
+    /* ===== 主內容區 ===== */
+    .main-area {
+      flex: 1;
+      margin-left: var(--sidebar-width);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      transition: margin-left 0.25s ease;
+    }
+
+    .main-area.expanded {
+      margin-left: 0;
+    }
+
+    /* ===== 頂部工具列 ===== */
+    .top-bar {
+      background-color: var(--bg-card);
+      border-bottom: 1px solid var(--border-color);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .top-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .icon-btn {
+      background: var(--bg-row-head);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      border-radius: 10px;
+      height: 42px;
+      padding: 0 13px;
+      font-size: 0.92rem;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s;
+    }
+
+    .icon-btn:hover {
+      background: var(--bg-header);
+    }
+
+    .icon-btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFDF9;
+      font-weight: 500;
+    }
+
+    .icon-btn.primary:hover {
+      background: var(--accent-dark);
+    }
+
+    .current-dept-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin: 0;
+    }
+
+    /* ===== 搜尋框與結果清單 ===== */
+    .search-wrapper {
+      position: relative;
+      flex: 1;
+      min-width: 220px;
+      max-width: 440px;
+      margin-left: auto;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 42px;
+      padding: 0 38px 0 38px;
+      border-radius: 999px;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.94rem;
+      outline: none;
+      transition: border-color 0.18s, box-shadow 0.18s;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+      background-color: var(--bg-card);
+      box-shadow: 0 0 0 3px rgba(156, 111, 78, 0.15);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+      font-size: 0.95rem;
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 1.1rem;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .search-clear.show {
+      display: flex;
+    }
+
+    .search-clear:hover {
+      background: var(--bg-hover);
+      color: var(--text-main);
+    }
+
+    .search-results-panel {
+      display: none;
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      right: 0;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-md);
+      max-height: 360px;
+      overflow-y: auto;
+      z-index: 80;
+    }
+
+    .search-results-panel.show {
+      display: block;
+    }
+
+    .search-summary {
+      padding: 10px 14px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border-color);
+      background: var(--bg-row-head);
+      position: sticky;
+      top: 0;
+    }
+
+    .search-result-item {
+      padding: 10px 14px;
+      border-bottom: 1px solid #EFE8DD;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .search-result-item:last-child {
+      border-bottom: none;
+    }
+
+    .search-result-item:hover {
+      background: var(--bg-page);
+    }
+
+    .search-result-meta {
+      font-size: 0.8rem;
+      color: var(--accent-dark);
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+
+    .search-result-snippet {
+      font-size: 0.88rem;
+      color: var(--text-main);
+      line-height: 1.5;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .font-size-group {
+      display: inline-flex;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--bg-row-head);
+    }
+
+    .font-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-main);
+      padding: 0 10px;
+      height: 40px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.85rem;
+      transition: background 0.15s;
+    }
+
+    .font-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      font-weight: 700;
+    }
+
+    /* ===== 縱向欄位收合控制列 ===== */
+    .row-control-bar {
+      background-color: var(--bg-page);
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .control-label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-right: 4px;
+    }
+
+    .row-pill {
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 0.86rem;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+
+    .row-pill.visible {
+      background-color: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-dark);
+      font-weight: 600;
+    }
+
+    .row-pill.hidden-row {
+      background-color: transparent;
+      color: var(--text-muted);
+      opacity: 0.72;
+      text-decoration: line-through;
+    }
+
+    .row-pill-action {
+      border: none;
+      background: transparent;
+      color: var(--accent-dark);
+      font-size: 0.84rem;
+      font-family: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 6px 8px;
+      text-decoration: underline;
+    }
+
+    /* ===== 表格區 ===== */
+    .content-container {
+      padding: 18px 20px 32px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .table-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .table-scroll-wrapper {
+      overflow: auto;
+      max-height: calc(100vh - 210px);
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table.disease-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      table-layout: fixed;
+    }
+
+    .disease-table th,
+    .disease-table td {
+      border-right: 1px solid var(--border-color);
+      border-bottom: 1px solid var(--border-color);
+      vertical-align: top;
+      padding: 15px 17px;
+      word-break: break-word;
+    }
+
+    .disease-table tr:last-child th,
+    .disease-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .disease-table th:last-child,
+    .disease-table td:last-child {
+      border-right: none;
+    }
+
+    /* 左上角固定欄 */
+    .disease-table thead th.corner-cell {
+      position: sticky;
+      top: 0;
+      left: 0;
+      z-index: 30;
+      width: 155px;
+      min-width: 155px;
+      background-color: var(--bg-header);
+      color: var(--accent-dark);
+      font-weight: 700;
+      text-align: left;
+      border-bottom: 2px solid var(--border-color);
+      border-right: 2px solid var(--border-color);
+    }
+
+    /* 橫向疾病名稱表頭（固定在上方） */
+    .disease-table thead th.disease-th {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      width: 300px;
+      min-width: 270px;
+      background-color: var(--bg-header);
+      color: var(--text-main);
+      font-size: 1.06rem;
+      font-weight: 700;
+      text-align: left;
+      border-bottom: 2px solid var(--border-color);
+    }
+
+    .disease-subtitle {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 400;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* 縱向欄位名稱（固定在左側） */
+    .disease-table tbody th.row-th {
+      position: sticky;
+      left: 0;
+      z-index: 10;
+      width: 155px;
+      min-width: 155px;
+      background-color: var(--bg-row-head);
+      color: var(--accent-dark);
+      font-weight: 600;
+      text-align: left;
+      border-right: 2px solid var(--border-color);
+    }
+
+    .row-header-inner {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .row-collapse-btn {
+      flex-shrink: 0;
+      background: transparent;
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      border-radius: 6px;
+      width: 26px;
+      height: 26px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 2px;
+    }
+
+    .row-collapse-btn:hover {
+      background: var(--bg-header);
+      color: var(--text-main);
+    }
+
+    /* 欄位收合隱藏 */
+    .disease-table tbody tr.is-collapsed {
+      display: none;
+    }
+
+    /* 資料格樣式 */
+    .disease-table tbody td {
+      background-color: var(--bg-card);
+      color: var(--text-main);
+    }
+
+    .disease-table tbody td.cell-flash {
+      animation: flashCell 1.6s ease;
+    }
+
+    @keyframes flashCell {
+      0% { background-color: #F4E3C8; }
+      100% { background-color: var(--bg-card); }
+    }
+
+    .cell-text {
+      white-space: pre-wrap;
+    }
+
+    /* LQQOPERA 與 診斷分類細項排版 */
+    .sub-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sub-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .sub-tag {
+      display: inline-block;
+      align-self: flex-start;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background-color: var(--tag-bg);
+      color: var(--tag-text);
+      padding: 1px 8px;
+      border-radius: 6px;
+      letter-spacing: 0.02em;
+    }
+
+    .sub-value {
+      white-space: pre-wrap;
+      padding-left: 2px;
+    }
+
+    mark.search-mark {
+      background-color: var(--highlight-bg);
+      color: var(--highlight-text);
+      padding: 0 2px;
+      border-radius: 3px;
+    }
+
+    .empty-state {
+      padding: 56px 24px;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    .empty-state h3 {
+      margin: 0 0 8px;
+      color: var(--text-main);
+      font-size: 1.12rem;
+    }
+
+    .print-header {
+      display: none;
+    }
+
+    /* ===== 平板與手機響應式設計 ===== */
+    @media (max-width: 960px) {
+      .sidebar {
+        transform: translateX(-100%);
+      }
+
+      .sidebar.open-mobile {
+        transform: translateX(0);
+        box-shadow: var(--shadow-md);
+      }
+
+      .main-area {
+        margin-left: 0;
+      }
+
+      .top-bar {
+        padding: 10px 14px;
+      }
+
+      .row-control-bar {
+        padding: 10px 14px;
+      }
+
+      .content-container {
+        padding: 12px 12px 24px;
+      }
+
+      .disease-table thead th.corner-cell,
+      .disease-table tbody th.row-th {
+        width: 125px;
+        min-width: 125px;
+        padding: 12px 10px;
+      }
+
+      .disease-table thead th.disease-th {
+        width: 255px;
+        min-width: 245px;
+        padding: 12px 14px;
+      }
+
+      .disease-table tbody td {
+        padding: 12px 14px;
+      }
+
+      .table-scroll-wrapper {
+        max-height: calc(100vh - 235px);
+      }
+
+      .search-wrapper {
+        order: 3;
+        max-width: 100%;
+        flex-basis: 100%;
+        margin-left: 0;
+      }
+
+      .top-actions {
+        margin-left: auto;
+      }
+
+      .hide-on-mobile {
+        display: none;
+      }
+    }
+
+    /* ===== 匯出 PDF / 列印專用樣式 ===== */
+    @page {
+      size: A4 landscape;
+      margin: 12mm;
+    }
+
+    @media print {
+      body {
+        background: #FFFFFF !important;
+        color: #1F1A17 !important;
+        font-size: 11pt !important;
+        line-height: 1.5 !important;
+      }
+
+      .sidebar,
+      .sidebar-backdrop,
+      .top-bar,
+      .row-control-bar,
+      .row-collapse-btn {
+        display: none !important;
+      }
+
+      .main-area {
+        margin-left: 0 !important;
+      }
+
+      .content-container {
+        padding: 0 !important;
+      }
+
+      .print-header {
+        display: flex !important;
+        justify-content: space-between;
+        align-items: baseline;
+        border-bottom: 2px solid #9C6F4E;
+        padding-bottom: 6px;
+        margin-bottom: 12px;
+      }
+
+      .print-header h1 {
+        font-size: 16pt;
+        margin: 0;
+        color: #3A312B;
+      }
+
+      .print-header span {
+        font-size: 9pt;
+        color: #666;
+      }
+
+      .table-card {
+        border: none !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+      }
+
+      .table-scroll-wrapper {
+        overflow: visible !important;
+        max-height: none !important;
+      }
+
+      table.disease-table {
+        table-layout: auto !important;
+        width: 100% !important;
+        border-collapse: collapse !important;
+      }
+
+      .disease-table thead {
+        display: table-header-group;
+      }
+
+      .disease-table tr {
+        break-inside: avoid;
+      }
+
+      .disease-table th,
+      .disease-table td {
+        position: static !important;
+        border: 1px solid #C8BCAE !important;
+        padding: 7px 9px !important;
+        min-width: 0 !important;
+        width: auto !important;
+      }
+
+      .disease-table thead th.corner-cell,
+      .disease-table thead th.disease-th {
+        background-color: #EFE7DB !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .disease-table tbody th.row-th {
+        background-color: #F7F2EA !important;
+        width: 110px !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .sub-tag {
+        background-color: #EFE5D8 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-layout">
+    <!-- 左側科別導覽 -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div>
+          <h1 class="brand-title">西醫科目筆記</h1>
+          <div class="brand-sub">依科別與疾病表格整理</div>
+        </div>
+      </div>
+      <ul class="dept-list" id="deptList"></ul>
+    </aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <!-- 右側主內容 -->
+    <main class="main-area" id="mainArea">
+      <header class="top-bar">
+        <div class="top-left">
+          <button class="icon-btn" id="menuToggleBtn" title="收合或展開側邊科別選單">☰ <span class="hide-on-mobile">科別</span></button>
+          <h2 class="current-dept-title" id="currentDeptTitle">載入中...</h2>
+        </div>
+
+        <div class="search-wrapper">
+          <span class="search-icon">🔍</span>
+          <input
+            type="text"
+            id="searchInput"
+            class="search-input"
+            placeholder="精準搜尋全站關鍵字..."
+            autocomplete="off"
+          />
+          <button class="search-clear" id="searchClearBtn" title="清除搜尋">×</button>
+          <div class="search-results-panel" id="searchResultsPanel"></div>
+        </div>
+
+        <div class="top-actions">
+          <div class="font-size-group" title="調整閱讀字體大小">
+            <button class="font-btn" data-size="16px">標準</button>
+            <button class="font-btn active" data-size="18px">大</button>
+            <button class="font-btn" data-size="20px">特大</button>
+          </div>
+          <button class="icon-btn primary" id="printBtn" title="匯出 PDF 或列印目前顯示的表格">🖨️ <span class="hide-on-mobile">匯出 PDF</span></button>
+        </div>
+      </header>
+
+      <!-- 縱向欄位收合控制列 -->
+      <section class="row-control-bar" id="rowControlBar"></section>
+
+      <!-- 表格區 -->
+      <div class="content-container">
+        <div class="print-header">
+          <h1 id="printDeptTitle"></h1>
+          <span id="printMeta"></span>
+        </div>
+        <div class="table-card" id="tableContainer"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- =========================================================
+       各科別資料檔引入區
+       未來新增科別時，只要將新檔案放入 data/ 資料夾，
+       並在下方多加一行 <script src="data/檔名.js"></script> 即可。
+       ========================================================= -->
+  <script>
+    window.MED_NOTES_DATA = [];
+  </script>
+  <script src="data/obgyn.js"></script>
+  <script src="data/pulmonology.js"></script>
+  <script src="data/cardiology.js"></script>
+
+  <!-- ===== 主程式邏輯 ===== -->
+  <script>
+    (function () {
+      // 固定的 7 個縱向欄位（依序排列）
+      const ROW_SCHEMA = [
+        { key: "definition", label: "定義", shortLabel: "1. 定義" },
+        { key: "etiology", label: "病因", shortLabel: "2. 病因" },
+        { key: "mechanism", label: "機轉", shortLabel: "3. 機轉" },
+        { key: "symptoms", label: "症狀 / 臨床表現 (LQQOPERA)", shortLabel: "4. 症狀/表現" },
+        { key: "diagnosis", label: "診斷方式", shortLabel: "5. 診斷方式" },
+        { key: "treatment", label: "治療方式", shortLabel: "6. 治療方式" },
+        { key: "education", label: "衛教方式", shortLabel: "7. 衛教方式" }
+      ];
+
+      // LQQOPERA 標籤對應名稱
+      const LQQOPERA_LABELS = {
+        L: "L 部位",
+        Q1: "Q 性質",
+        Q2: "Q 程度/量",
+        O: "O 發作",
+        P: "P 誘發/姿勢",
+        E: "E 加重因子",
+        R: "R 緩解/放射",
+        A: "A 伴隨症狀",
+        note: "其他補充"
+      };
+
+      // 診斷方式子項目對應名稱
+      const DIAGNOSIS_LABELS = {
+        pe: "理學檢查",
+        lab: "血液/實驗室檢查",
+        imaging: "影像學檢查",
+        other: "其他檢查"
+      };
+
+      const departments = window.MED_NOTES_DATA || [];
+      let currentDeptId = departments.length > 0 ? departments[0].id : null;
+      let collapsedRows = new Set(); // 存放目前收合的欄位 key
+      let currentQuery = "";
+
+      // DOM 元素
+      const sidebar = document.getElementById("sidebar");
+      const sidebarBackdrop = document.getElementById("sidebarBackdrop");
+      const mainArea = document.getElementById("mainArea");
+      const menuToggleBtn = document.getElementById("menuToggleBtn");
+      const deptListEl = document.getElementById("deptList");
+      const currentDeptTitleEl = document.getElementById("currentDeptTitle");
+      const rowControlBarEl = document.getElementById("rowControlBar");
+      const tableContainerEl = document.getElementById("tableContainer");
+      const searchInput = document.getElementById("searchInput");
+      const searchClearBtn = document.getElementById("searchClearBtn");
+      const searchResultsPanel = document.getElementById("searchResultsPanel");
+      const printBtn = document.getElementById("printBtn");
+      const printDeptTitle = document.getElementById("printDeptTitle");
+      const printMeta = document.getElementById("printMeta");
+
+      // ===== 工具函式 =====
+      function escapeHtml(str) {
+        if (str === null || str === undefined) return "";
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function escapeRegExp(str) {
+        return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      }
+
+      function highlightText(rawText, query) {
+        const safe = escapeHtml(rawText);
+        if (!query) return safe;
+        const regex = new RegExp(`(${escapeRegExp(escapeHtml(query))})`, "gi");
+        return safe.replace(regex, '<mark class="search-mark">$1</mark>');
+      }
+
+      // 將任意欄位值轉為純文字（供搜尋使用）
+      function fieldToPlainText(value, fieldKey) {
+        if (!value) return "";
+        if (typeof value === "string") return value.trim();
+        if (typeof value === "object") {
+          const labelMap = fieldKey === "symptoms" ? LQQOPERA_LABELS : (fieldKey === "diagnosis" ? DIAGNOSIS_LABELS : {});
+          return Object.entries(value)
+            .filter(([, v]) => v && String(v).trim() !== "")
+            .map(([k, v]) => `${labelMap[k] || k}：${v}`)
+            .join("\n");
+        }
+        return String(value);
+      }
+
+      // 渲染單一資料格（未提及則保持空白）
+      function renderCellContent(value, fieldKey, query) {
+        if (!value) return "";
+        if (typeof value === "string") {
+          const trimmed = value.trim();
+          if (!trimmed) return "";
+          return `<div class="cell-text">${highlightText(trimmed, query)}</div>`;
+        }
+        if (typeof value === "object") {
+          const labelMap = fieldKey === "symptoms" ? LQQOPERA_LABELS : (fieldKey === "diagnosis" ? DIAGNOSIS_LABELS : {});
+          const entries = Object.entries(value).filter(([, v]) => v && String(v).trim() !== "");
+          if (entries.length === 0) return "";
+          return `
+            <div class="sub-list">
+              ${entries
+                .map(([k, v]) => {
+                  const tagName = labelMap[k] || k;
+                  return `
+                    <div class="sub-item">
+                      <span class="sub-tag">${escapeHtml(tagName)}</span>
+                      <div class="sub-value">${highlightText(String(v).trim(), query)}</div>
+                    </div>
+                  `;
+                })
+                .join("")}
+            </div>
+          `;
+        }
+        return `<div class="cell-text">${highlightText(String(value), query)}</div>`;
+      }
+
+      // ===== 渲染側邊科別清單 =====
+      function renderSidebar() {
+        deptListEl.innerHTML = departments
+          .map((dept) => {
+            const activeClass = dept.id === currentDeptId ? "active" : "";
+            const count = (dept.diseases || []).length;
+            return `
+              <li class="dept-item">
+                <button class="dept-btn ${activeClass}" data-dept-id="${escapeHtml(dept.id)}">
+                  <span>${escapeHtml(dept.name)}</span>
+                  <span class="dept-count">${count}</span>
+                </button>
+              </li>
+            `;
+          })
+          .join("");
+
+        deptListEl.querySelectorAll(".dept-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            currentDeptId = btn.dataset.deptId;
+            renderSidebar();
+            renderTable();
+            closeMobileSidebar();
+          });
+        });
+      }
+
+      // ===== 渲染縱向欄位收合控制列 =====
+      function renderRowControlBar() {
+        const pillsHtml = ROW_SCHEMA.map((row) => {
+          const isCollapsed = collapsedRows.has(row.key);
+          const statusClass = isCollapsed ? "hidden-row" : "visible";
+          const icon = isCollapsed ? "+" : "✓";
+          return `
+            <button class="row-pill ${statusClass}" data-row-key="${row.key}" title="點擊切換顯示或收合">
+              <span>${icon}</span> ${escapeHtml(row.shortLabel)}
+            </button>
+          `;
+        }).join("");
+
+        rowControlBarEl.innerHTML = `
+          <span class="control-label">欄位顯示/收合：</span>
+          ${pillsHtml}
+          <button class="row-pill-action" id="expandAllBtn">全部展開</button>
+          <button class="row-pill-action" id="collapseAllBtn">全部收合</button>
+        `;
+
+        rowControlBarEl.querySelectorAll(".row-pill").forEach((pill) => {
+          pill.addEventListener("click", () => {
+            const key = pill.dataset.rowKey;
+            if (collapsedRows.has(key)) {
+              collapsedRows.delete(key);
+            } else {
+              collapsedRows.add(key);
+            }
+            renderRowControlBar();
+            applyRowVisibility();
+          });
+        });
+
+        document.getElementById("expandAllBtn").addEventListener("click", () => {
+          collapsedRows.clear();
+          renderRowControlBar();
+          applyRowVisibility();
+        });
+
+        document.getElementById("collapseAllBtn").addEventListener("click", () => {
+          ROW_SCHEMA.forEach((r) => collapsedRows.add(r.key));
+          renderRowControlBar();
+          applyRowVisibility();
+        });
+      }
+
+      function applyRowVisibility() {
+        ROW_SCHEMA.forEach((row) => {
+          const tr = tableContainerEl.querySelector(`tr[data-row-key="${row.key}"]`);
+          if (tr) {
+            tr.classList.toggle("is-collapsed", collapsedRows.has(row.key));
+          }
+        });
+      }
+
+      // ===== 渲染疾病比較表 =====
+      function renderTable() {
+        const dept = departments.find((d) => d.id === currentDeptId);
+        if (!dept) {
+          currentDeptTitleEl.textContent = "尚無科別資料";
+          tableContainerEl.innerHTML = `<div class="empty-state"><h3>尚未載入任何科別</h3><p>請確認 data 資料夾內已建立科別檔案。</p></div>`;
+          return;
+        }
+
+        currentDeptTitleEl.textContent = dept.name;
+        const diseases = dept.diseases || [];
+
+        if (diseases.length === 0) {
+          tableContainerEl.innerHTML = `
+            <div class="empty-state">
+              <h3>「${escapeHtml(dept.name)}」尚未填入疾病資料</h3>
+              <p>將您的筆記資料整理匯入 data/${escapeHtml(dept.id)}.js 後，表格便會自動顯示於此。</p>
+            </div>
+          `;
+          return;
+        }
+
+        const theadHtml = `
+          <thead>
+            <tr>
+              <th class="corner-cell">比較項目</th>
+              ${diseases
+                .map(
+                  (d, idx) => `
+                  <th class="disease-th" data-disease-index="${idx}">
+                    ${highlightText(d.name, currentQuery)}
+                    ${d.englishName ? `<span class="disease-subtitle">${highlightText(d.englishName, currentQuery)}</span>` : ""}
+                  </th>
+                `
+                )
+                .join("")}
+            </tr>
+          </thead>
+        `;
+
+        const tbodyHtml = `
+          <tbody>
+            ${ROW_SCHEMA.map((row) => {
+              const isCollapsedClass = collapsedRows.has(row.key) ? "is-collapsed" : "";
+              return `
+                <tr data-row-key="${row.key}" class="${isCollapsedClass}">
+                  <th class="row-th">
+                    <div class="row-header-inner">
+                      <span>${escapeHtml(row.label)}</span>
+                      <button class="row-collapse-btn" data-collapse-row="${row.key}" title="收合此列">−</button>
+                    </div>
+                  </th>
+                  ${diseases
+                    .map(
+                      (d, idx) => `
+                      <td data-disease-index="${idx}" data-row-key="${row.key}">
+                        ${renderCellContent(d[row.key], row.key, currentQuery)}
+                      </td>
+                    `
+                    )
+                    .join("")}
+                </tr>
+              `;
+            }).join("")}
+          </tbody>
+        `;
+
+        tableContainerEl.innerHTML = `
+          <div class="table-scroll-wrapper" id="tableScrollWrapper">
+            <table class="disease-table">
+              ${theadHtml}
+              ${tbodyHtml}
+            </table>
+          </div>
+        `;
+
+        // 綁定每列左側的「−」收合按鈕
+        tableContainerEl.querySelectorAll(".row-collapse-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            collapsedRows.add(btn.dataset.collapseRow);
+            renderRowControlBar();
+            applyRowVisibility();
+          });
+        });
+      }
+
+      // ===== 全站精準關鍵字搜尋 =====
+      function runSearch(query) {
+        currentQuery = query.trim();
+        searchClearBtn.classList.toggle("show", currentQuery.length > 0);
+        renderTable();
+
+        if (!currentQuery) {
+          searchResultsPanel.classList.remove("show");
+          searchResultsPanel.innerHTML = "";
+          return;
+        }
+
+        const qLower = currentQuery.toLowerCase();
+        const matches = [];
+
+        departments.forEach((dept) => {
+          (dept.diseases || []).forEach((disease, diseaseIdx) => {
+            // 搜尋疾病名稱
+            const nameText = `${disease.name || ""} ${disease.englishName || ""}`;
+            if (nameText.toLowerCase().includes(qLower)) {
+              matches.push({
+                deptId: dept.id,
+                deptName: dept.name,
+                diseaseIdx,
+                diseaseName: disease.name,
+                rowKey: null,
+                rowLabel: "疾病名稱",
+                snippet: nameText.trim()
+              });
+            }
+
+            // 搜尋 7 個欄位內容
+            ROW_SCHEMA.forEach((row) => {
+              const plain = fieldToPlainText(disease[row.key], row.key);
+              if (!plain) return;
+              const matchPos = plain.toLowerCase().indexOf(qLower);
+              if (matchPos !== -1) {
+                const start = Math.max(0, matchPos - 18);
+                const end = Math.min(plain.length, matchPos + currentQuery.length + 34);
+                const snippet =
+                  (start > 0 ? "…" : "") +
+                  plain.slice(start, end).replace(/\n+/g, " / ") +
+                  (end < plain.length ? "…" : "");
+
+                matches.push({
+                  deptId: dept.id,
+                  deptName: dept.name,
+                  diseaseIdx,
+                  diseaseName: disease.name,
+                  rowKey: row.key,
+                  rowLabel: row.label,
+                  snippet
+                });
+              }
+            });
+          });
+        });
+
+        if (matches.length === 0) {
+          searchResultsPanel.innerHTML = `<div class="search-summary">找不到包含「${escapeHtml(currentQuery)}」的內容</div>`;
+        } else {
+          searchResultsPanel.innerHTML = `
+            <div class="search-summary">全站共找到 ${matches.length} 筆相符項目（點擊直接跳轉）</div>
+            ${matches
+              .map(
+                (m, i) => `
+                <div class="search-result-item" data-match-index="${i}">
+                  <div class="search-result-meta">${escapeHtml(m.deptName)} ＞ ${escapeHtml(m.diseaseName)} ＞ ${escapeHtml(m.rowLabel)}</div>
+                  <div class="search-result-snippet">${highlightText(m.snippet, currentQuery)}</div>
+                </div>
+              `
+              )
+              .join("")}
+          `;
+
+          searchResultsPanel.querySelectorAll(".search-result-item").forEach((el) => {
+            el.addEventListener("click", () => {
+              const m = matches[Number(el.dataset.matchIndex)];
+              currentDeptId = m.deptId;
+              if (m.rowKey && collapsedRows.has(m.rowKey)) {
+                collapsedRows.delete(m.rowKey);
+                renderRowControlBar();
+              }
+              renderSidebar();
+              renderTable();
+              searchResultsPanel.classList.remove("show");
+
+              // 自動捲動到該疾病與欄位並閃爍提示
+              setTimeout(() => {
+                const selector = m.rowKey
+                  ? `td[data-disease-index="${m.diseaseIdx}"][data-row-key="${m.rowKey}"]`
+                  : `th[data-disease-index="${m.diseaseIdx}"]`;
+                const targetCell = tableContainerEl.querySelector(selector);
+                if (targetCell) {
+                  targetCell.scrollIntoView({ behavior: "smooth", block: "center", inline: "center" });
+                  targetCell.classList.add("cell-flash");
+                }
+              }, 60);
+            });
+          });
+        }
+
+        searchResultsPanel.classList.add("show");
+      }
+
+      searchInput.addEventListener("input", (e) => runSearch(e.target.value));
+      searchInput.addEventListener("focus", () => {
+        if (currentQuery) searchResultsPanel.classList.add("show");
+      });
+
+      searchClearBtn.addEventListener("click", () => {
+        searchInput.value = "";
+        runSearch("");
+        searchInput.focus();
+      });
+
+      document.addEventListener("click", (e) => {
+        if (!e.target.closest(".search-wrapper")) {
+          searchResultsPanel.classList.remove("show");
+        }
+      });
+
+      // ===== 側邊欄收合（桌機 / 手機平板） =====
+      function isMobileView() {
+        return window.innerWidth <= 960;
+      }
+
+      function closeMobileSidebar() {
+        sidebar.classList.remove("open-mobile");
+        sidebarBackdrop.classList.remove("show");
+      }
+
+      menuToggleBtn.addEventListener("click", () => {
+        if (isMobileView()) {
+          const willOpen = !sidebar.classList.contains("open-mobile");
+          sidebar.classList.toggle("open-mobile", willOpen);
+          sidebarBackdrop.classList.toggle("show", willOpen);
+        } else {
+          sidebar.classList.toggle("collapsed-desktop");
+          mainArea.classList.toggle("expanded");
+        }
+      });
+
+      sidebarBackdrop.addEventListener("click", closeMobileSidebar);
+
+      // ===== 字體大小切換（記憶設定） =====
+      const fontButtons = document.querySelectorAll(".font-btn");
+      function applyFontSize(size) {
+        document.documentElement.style.setProperty("--font-size-base", size);
+        localStorage.setItem("medNotesFontSize", size);
+        fontButtons.forEach((btn) => btn.classList.toggle("active", btn.dataset.size === size));
+      }
+
+      const savedSize = localStorage.getItem("medNotesFontSize") || "18px";
+      applyFontSize(savedSize);
+
+      fontButtons.forEach((btn) => {
+        btn.addEventListener("click", () => applyFontSize(btn.dataset.size));
+      });
+
+      // ===== 匯出 PDF / 列印 =====
+      printBtn.addEventListener("click", () => {
+        const dept = departments.find((d) => d.id === currentDeptId);
+        printDeptTitle.textContent = dept ? `${dept.name} 疾病整理表` : "西醫科目筆記";
+        const visibleCount = ROW_SCHEMA.length - collapsedRows.size;
+        const today = new Date().toLocaleDateString("zh-TW");
+        printMeta.textContent = `顯示欄位：${visibleCount} / ${ROW_SCHEMA.length} 項 ｜ 匯出日期：${today}`;
+        window.print();
+      });
+
+      // ===== 初始化 =====
+      renderSidebar();
+      renderRowControlBar();
+      renderTable();
+    })();
+  </script>
+</body>
+</html>
